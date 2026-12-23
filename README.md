@@ -1,40 +1,50 @@
 # ack_nagios_telegram.py
-Telegram bot to acknowledge Nagios problems, plus a Nagios notification command that
-sends alerts to Telegram.
 
-* `ack_nagios_telegram.py` – the bot (python-telegram-bot 22). Reply to a problem message
-  with `!ack <comment>`, send `!on` / `!off` to enable / disable notifications,
-  `/help`, `/info`, `/chatinfo`.
-* `nagios_to_telegram.py` – Nagios notification command (Bot API `sendMessage` via `requests`).
+Nagios alerts in Telegram, and acknowledging them from the chat.
 
-## Install (EL9/EL10, e.g. AlmaLinux)
-```sh
-dnf install python3 python3-requests python3-systemd
-python3 -m venv --system-site-packages /opt/nagios-telegram
-/opt/nagios-telegram/bin/pip install 'python-telegram-bot>=22,<23'
-install -m 0755 ack_nagios_telegram.py /usr/local/sbin/ack_nagios_telegram
-install -m 0755 nagios_to_telegram.py /usr/lib64/nagios/plugins/nagios_to_telegram.py
-install -d -m 0750 -g nagios /etc/nagios-telegram
-install -m 0400 -o nagios /dev/null /etc/nagios-telegram/ack-bot.token   # then put the bot token in it
-install -m 0644 ack_nagios_telegram.service /etc/systemd/system/
-systemctl daemon-reload && systemctl enable --now ack_nagios_telegram
-```
-Edit `userlist` (and `command_file` if needed) in the bot first.
+* **`nagios_to_telegram.py`** – Nagios notification command. Sends host and service
+  alerts to a Telegram chat through the Bot API (`requests`).
+* **`ack_nagios_telegram.py`** – Telegram bot (python-telegram-bot 22). Reply to an alert
+  with `!ack <comment>` to acknowledge it in Nagios.
 
-## Nagios command example
-```
-define command {
-  command_name  notify-service-by-telegram
-  command_line  /usr/lib64/nagios/plugins/nagios_to_telegram.py --token $USER5$ --object_type service --contact "$CONTACTPAGER$" --notificationtype "$NOTIFICATIONTYPE$" --servicestate "$SERVICESTATE$" --hostname "$HOSTNAME$" --servicedesc "$SERVICEDESC$" --ackcomment "$SERVICEACKCOMMENT$" --author "$SERVICEACKAUTHOR$" --output "$SERVICEOUTPUT$"
-}
-```
-Keep the token in `resource.cfg` (`$USER5$=...`), not in the command definition.
+## Bot commands
+
+| Message                | Effect |
+|------------------------|--------|
+| reply `!ack <comment>` | acknowledge the host or service problem of the replied-to alert |
+| `!off` / `!on`         | disable / enable all Nagios notifications |
+| `/info`                | your Telegram user id and username |
+| `/chatinfo`            | the chat name and id (for the Nagios contact) |
+| `/help`                | short help |
+
+Only users in `userlist` may send `!ack`, `!on` and `!off`.
+
+## Documentation
+
+* [Installation](docs/install.md) – packages, venv, token file, systemd service,
+  upgrading from the python-telegram-bot 13 version
+* [Nagios configuration](docs/nagios.md) – external commands, notification commands,
+  contact, token in `resource.cfg`, testing the notifier
+
+## Requirements
+
+* Python ≥ 3.10
+* bot: `python-telegram-bot>=22,<23` (optional: `systemd-python` / `python3-systemd`
+  for journal logging, `daemonize` when not running in the foreground)
+* notifier: `requests`
 
 ## Tests
+
 Tests run with [uv](https://docs.astral.sh/uv/) (Python version in `.python-version`):
+
 ```sh
 uv run pytest
 ```
+
 They need no network or bot token: the bot is driven through a real
 python-telegram-bot `Application` with a fake Telegram HTTP layer, and
 `requests.post` is mocked for the notifier.
+
+## License
+
+GPL-3.0, see [LICENSE](LICENSE).
