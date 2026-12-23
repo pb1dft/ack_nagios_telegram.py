@@ -29,3 +29,12 @@ define command {
 }
 ```
 Keep the token in `resource.cfg` (`$USER5$=...`), not in the command definition.
+
+## Tests
+Tests run with [uv](https://docs.astral.sh/uv/) (Python version in `.python-version`):
+```sh
+uv run pytest
+```
+They need no network or bot token: the bot is driven through a real
+python-telegram-bot `Application` with a fake Telegram HTTP layer, and
+`requests.post` is mocked for the notifier.
