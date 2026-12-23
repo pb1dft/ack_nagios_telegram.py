@@ -1,18 +1,19 @@
 [Unit]
 Description=Telegram bot to acknowledge nagios problems
 Documentation=https://github.com/pb1dft/ack_nagios_telegram.py
-After=network.target
+After=network-online.target
+Wants=network-online.target
 
 [Service]
-Type=forking
-ExecStart=/usr/bin/python3 <location_of_the_python_script>
+Type=simple
+# python with python-telegram-bot >= 20 (e.g. a venv) and the bot script
+ExecStart=/opt/nagios-telegram/bin/python /usr/local/sbin/ack_nagios_telegram -f -t /etc/nagios-telegram/ack-bot.token
+# user that may write the Nagios command file (nagios.cmd)
 User=nagios
 Group=nagios
 Restart=on-failure
+RestartSec=10
 SyslogIdentifier=nagios-telegram
-#RestartSec = 5
-#TimeoutStartSec = infinity
-PIDFile=/tmp/ack_nagios_telegram.py.pid
 
 [Install]
 WantedBy=multi-user.target

@@ -1,6 +1,50 @@
 # ack_nagios_telegram.py
-Telegram bot to acknowledge nagios problems
 
-PreReq based on Centos:<br />
-yum install  python36-devel systemd-devel<br />
-pip3 install telegram python-telegram-bot daemonize<br />
+Nagios alerts in Telegram, and acknowledging them from the chat.
+
+* **`nagios_to_telegram.py`** – Nagios notification command. Sends host and service
+  alerts to a Telegram chat through the Bot API (`requests`).
+* **`ack_nagios_telegram.py`** – Telegram bot (python-telegram-bot 22). Reply to an alert
+  with `!ack <comment>` to acknowledge it in Nagios.
+
+## Bot commands
+
+| Message                | Effect |
+|------------------------|--------|
+| reply `!ack <comment>` | acknowledge the host or service problem of the replied-to alert |
+| `!off` / `!on`         | disable / enable all Nagios notifications |
+| `/info`                | your Telegram user id and username |
+| `/chatinfo`            | the chat name and id (for the Nagios contact) |
+| `/help`                | short help |
+
+Only users in `userlist` may send `!ack`, `!on` and `!off`.
+
+## Documentation
+
+* [Installation](docs/install.md) – packages, venv, token file, systemd service,
+  upgrading from the python-telegram-bot 13 version
+* [Nagios configuration](docs/nagios.md) – external commands, notification commands,
+  contact, token in `resource.cfg`, testing the notifier
+
+## Requirements
+
+* Python ≥ 3.10
+* bot: `python-telegram-bot>=22,<23` (optional: `systemd-python` / `python3-systemd`
+  for journal logging, `daemonize` when not running in the foreground)
+* notifier: `requests`
+
+## Tests
+
+Tests run with [uv](https://docs.astral.sh/uv/) (Python version in `.python-version`):
+
+```sh
+uv run pytest
+```
+
+They need no network or bot token: the bot is driven through a real
+python-telegram-bot `Application` with a fake Telegram HTTP layer, and
+`requests.post` is mocked for the notifier.
+
+## License
+
+GPL-3.0, see [LICENSE](LICENSE).
