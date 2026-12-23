@@ -1,5 +1,7 @@
 # ack_nagios_telegram.py
 
+[![Tests](https://github.com/pb1dft/ack_nagios_telegram.py/actions/workflows/tests.yml/badge.svg)](https://github.com/pb1dft/ack_nagios_telegram.py/actions/workflows/tests.yml)
+
 Nagios alerts in Telegram, and acknowledging them from the chat.
 
 * **`nagios_to_telegram.py`** – Nagios notification command. Sends host and service
@@ -44,6 +46,9 @@ uv run pytest
 They need no network or bot token: the bot is driven through a real
 python-telegram-bot `Application` with a fake Telegram HTTP layer, and
 `requests.post` is mocked for the notifier.
+
+GitHub Actions runs the tests on Python 3.10–3.14 for every push to `main` and
+every pull request ([`.github/workflows/tests.yml`](.github/workflows/tests.yml)).
 
 ## License
 
