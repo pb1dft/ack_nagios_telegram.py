@@ -49,6 +49,8 @@ python-telegram-bot `Application` with a fake Telegram HTTP layer, and
 
 GitHub Actions runs the tests on Python 3.10–3.14 for every push to `main` and
 every pull request ([`.github/workflows/tests.yml`](.github/workflows/tests.yml)).
+Dependabot ([`.github/dependabot.yml`](.github/dependabot.yml)) opens weekly pull requests
+for new GitHub Actions versions and Python dependency updates in `uv.lock`.
 
 ## License
 
