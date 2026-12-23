@@ -52,6 +52,11 @@ every pull request ([`.github/workflows/tests.yml`](.github/workflows/tests.yml)
 Dependabot ([`.github/dependabot.yml`](.github/dependabot.yml)) opens weekly pull requests
 for new GitHub Actions versions and Python dependency updates in `uv.lock`.
 
+## Security
+
+Found a security problem? Please report it privately, see
+[SECURITY.md](SECURITY.md).
+
 ## License
 
 GPL-3.0, see [LICENSE](LICENSE).
