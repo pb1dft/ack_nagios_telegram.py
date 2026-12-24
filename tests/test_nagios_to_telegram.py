@@ -47,10 +47,8 @@ class FakeResponse:
 
 @pytest.fixture
 def no_disk(notifier, monkeypatch, tmp_path):
-    """Keep the debug copy of the message out of /tmp."""
-    real_open = open
-    monkeypatch.setattr("builtins.open", lambda p, *a, **k: real_open(tmp_path / "msg.txt", *a, **k)
-                        if p == "/tmp/nagios_msg.txt" else real_open(p, *a, **k))
+    """Write the debug copy of the message into the test's own directory."""
+    monkeypatch.setattr(notifier, "LAST_MESSAGE_FILE", str(tmp_path / "last_message.txt"))
 
 
 def test_send_ok(notifier, monkeypatch, no_disk):
@@ -83,3 +81,28 @@ def test_main_exit_code(notifier, monkeypatch, no_disk):
     with pytest.raises(SystemExit) as e:
         notifier.main()
     assert e.value.code == 1
+
+
+def test_last_message_kept_private(notifier, tmp_path):
+    path = tmp_path / "last.txt"
+    path.write_text("old")
+    path.chmod(0o644)
+    assert notifier.save_last_message("hello", str(path)) is True
+    assert path.read_text() == "hello"
+    assert path.stat().st_mode & 0o777 == 0o600
+
+
+def test_last_message_not_written_through_symlink(notifier, tmp_path, capsys):
+    target = tmp_path / "victim.txt"
+    target.write_text("keep me")
+    link = tmp_path / "last.txt"
+    link.symlink_to(target)
+    assert notifier.save_last_message("hello", str(link)) is False
+    assert target.read_text() == "keep me"
+    assert "Not keeping the last message" in capsys.readouterr().out
+
+
+def test_send_still_works_without_last_message_dir(notifier, monkeypatch, tmp_path):
+    monkeypatch.setattr(notifier, "LAST_MESSAGE_FILE", str(tmp_path / "missing" / "last.txt"))
+    monkeypatch.setattr(notifier.requests, "post", lambda *a, **k: FakeResponse({"ok": True}))
+    assert notifier.send_notification("123:abc", 42, "hello") is True
