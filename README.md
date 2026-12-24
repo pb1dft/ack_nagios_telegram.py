@@ -52,6 +52,21 @@ every pull request ([`.github/workflows/tests.yml`](.github/workflows/tests.yml)
 Dependabot ([`.github/dependabot.yml`](.github/dependabot.yml)) opens weekly pull requests
 for new GitHub Actions versions and Python dependency updates in `uv.lock`.
 
+### Dependency audit
+
+[pip-audit](https://github.com/pypa/pip-audit) checks the runtime dependencies,
+exactly as locked in `uv.lock`, against known vulnerabilities
+([`.github/workflows/audit.yml`](.github/workflows/audit.yml)). It runs on every
+push to `main`, every pull request and daily, and must pass before a pull
+request can be merged. To run it locally:
+
+```sh
+uv export --frozen --no-dev --no-emit-project -o requirements-audit.txt
+uv run pip-audit -r requirements-audit.txt --require-hashes --disable-pip --strict
+```
+
+If it fails, update the affected package in `uv.lock` (`uv lock --upgrade-package <name>`).
+
 ## Security
 
 Found a security problem? Please report it privately, see
