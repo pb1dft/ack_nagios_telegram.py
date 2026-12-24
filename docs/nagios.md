@@ -78,4 +78,6 @@ sudo -u nagios /usr/lib64/nagios/plugins/nagios_to_telegram.py \
 echo $?      # 0 = sent, 1 = Telegram rejected it (reason is printed)
 ```
 
-The last message sent is also kept in `/tmp/nagios_msg.txt`.
+The last message sent is also kept in `/var/spool/nagios/telegram_last_message.txt` (mode 0600,
+never written through a symlink; set `LAST_MESSAGE_FILE` in the script to move it). If that
+directory doesn't exist, the message is still sent.

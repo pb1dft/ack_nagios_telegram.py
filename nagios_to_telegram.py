@@ -3,9 +3,14 @@
 # Same arguments and message format as the old twx.botapi version.
 
 import argparse
+import os
 import sys
 
 import requests
+
+# Copy of the last message sent, for debugging. In a directory only the nagios user can write
+# (not /tmp): a fixed name in a world-writable directory could be replaced by a symlink.
+LAST_MESSAGE_FILE = '/var/spool/nagios/telegram_last_message.txt'
 
 
 def parse_args():
@@ -25,13 +30,22 @@ def parse_args():
     return parser.parse_args()
 
 
-def send_notification(token, user_id, message):
-    # Keep the last message on disk (debugging, as before)
+def save_last_message(message, path=None):
+    """Keep the last message for debugging: mode 0600, never written through a symlink."""
+    path = path or LAST_MESSAGE_FILE
     try:
-        with open("/tmp/nagios_msg.txt", "w") as f:
-            f.write(message)
-    except Exception as e:
-        print(f"Failed to write message to disk: {e}")
+        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_NOFOLLOW | os.O_CLOEXEC, 0o600)
+    except OSError as e:
+        print('Not keeping the last message in %s: %s' % (path, e.strerror))
+        return False
+    with os.fdopen(fd, 'w') as f:
+        os.fchmod(f.fileno(), 0o600)
+        f.write(message)
+    return True
+
+
+def send_notification(token, user_id, message):
+    save_last_message(message)
     try:
         r = requests.post('https://api.telegram.org/bot%s/sendMessage' % token,
                           data={'chat_id': user_id, 'text': message}, timeout=15)
