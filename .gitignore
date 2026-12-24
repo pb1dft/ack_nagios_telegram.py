@@ -127,3 +127,6 @@ dmypy.json
 
 # Pyre type checker
 .pyre/
+
+# pip-audit input, generated from uv.lock
+requirements-audit.txt
